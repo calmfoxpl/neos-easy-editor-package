@@ -1,0 +1,47 @@
+{
+    "name": "calmfox/neos-easy-editor-package",
+    "type": "neos-package",
+    "description": "Paste a whole document into Neos CMS: text from Word or Google Docs is cleaned up, and its pictures, tables and videos become content elements of their own, in the right place.",
+    "keywords": ["neos", "ckeditor", "editor", "paste", "word", "google-docs", "content", "images"],
+    "homepage": "https://github.com/calmfoxpl/neos-easy-editor-package",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Calmfox",
+            "email": "kontakt@calmfox.pl",
+            "homepage": "https://calmfox.pl"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-dom": "*",
+        "ext-json": "*",
+        "neos/flow": "^8.3",
+        "neos/media": "^8.3",
+        "neos/neos": "^8.3",
+        "neos/neos-ui": "^8.3"
+    },
+    "suggest": {
+        "ext-curl": "To fetch pictures that a pasted document only links to (Google Docs, web pages)."
+    },
+    "autoload": {
+        "psr-4": {
+            "Calmfox\\EasyEditor\\": "Classes/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Calmfox\\EasyEditor\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "neos": {
+            "package-key": "Calmfox.EasyEditor"
+        }
+    },
+    "support": {
+        "issues": "https://github.com/calmfoxpl/neos-easy-editor-package/issues",
+        "source": "https://github.com/calmfoxpl/neos-easy-editor-package",
+        "security": "https://github.com/calmfoxpl/neos-easy-editor-package/security/policy"
+    }
+}

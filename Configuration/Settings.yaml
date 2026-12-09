@@ -1,0 +1,107 @@
+Calmfox:
+  EasyEditor:
+    # What a pasted document is taken apart into. Each kind of content names the node type
+    # that holds it and the property that receives it. A kind set to ~ (or naming a node
+    # type the project does not have) stays out: its content is left to the editor, which
+    # keeps what it can as text.
+    #
+    # The defaults fit Neos.NodeTypes. A project with its own node types overrides them:
+    #
+    #   Calmfox:
+    #     EasyEditor:
+    #       blocks:
+    #         text:
+    #           nodeType: 'Acme.Site:Content.Text'
+    #           property: 'text'
+    blocks:
+      # The text element people type into. Pasting is taken apart only inside this node
+      # type and this property; everywhere else pasted text is merely cleaned up.
+      text:
+        nodeType: 'Neos.NodeTypes:Text'
+        property: 'text'
+
+      # A picture. `alternativeTextProperty` receives the picture's alt text if the
+      # document carried one.
+      image:
+        nodeType: 'Neos.NodeTypes:Image'
+        property: 'image'
+        alternativeTextProperty: 'alternativeText'
+
+      # A table, stored as clean HTML (table, tr, th, td, colspan and rowspan only).
+      # Leave it out when the text element edits tables itself (`formatting.table`).
+      table: ~
+
+      # A YouTube video, recognised from a link standing alone in a paragraph.
+      # `value` says what the property wants: 'id' (3t--xESnQ3w), 'url'
+      # (https://www.youtube.com/watch?v=…) or 'embedUrl' (https://www.youtube.com/embed/…).
+      #
+      #   video:
+      #     nodeType: 'Acme.Site:Content.Video'
+      #     property: 'youtubeId'
+      #     value: 'id'
+      video: ~
+
+      # A heading. With this set, a pasted document is also cut at its headings: each one
+      # becomes an element of its own and the text under it a text element of its own.
+      # `levelProperty` receives the heading's level ('h2', 'h3', …); `levels` lists the
+      # levels the element offers, and a heading of another level gets the nearest one.
+      #
+      #   heading:
+      #     nodeType: 'Acme.Site:Content.Heading'
+      #     property: 'title'
+      #     levelProperty: 'level'
+      #     levels: ['h2', 'h3', 'h4']
+      heading: ~
+
+    # The quick menu: a list of the elements that may follow the one being edited, opened
+    # from the keyboard while typing. Typing searches it, Enter adds the element. In the
+    # text element it is added where the cursor is, and the text below it moves to a text
+    # element of its own.
+    quickMenu:
+      enabled: true
+      # The keystroke that opens it, in any inline editor: one ('Ctrl+Enter') or a list.
+      # 'Ctrl' also stands for Cmd on a Mac. Shift+Enter is left alone by default, because
+      # it breaks a line, here as in Word; a project that prefers it for the menu sets it.
+      # Set to ~ to have no keystroke.
+      keystroke: 'Ctrl+Enter'
+      # Typing "/" on an empty line of the text element opens it too.
+      slash: true
+      # The node types listed first, in this order. Left empty, these are the node types
+      # of `blocks` above.
+      #
+      #   favourites:
+      #     - 'Acme.Site:Content.Image'
+      #     - 'Acme.Site:Content.Gallery'
+      favourites: []
+      # How many of the elements an editor used lately are listed below them. 0 lists none.
+      recent: 4
+
+    images:
+      # Pictures the document only links to (Google Docs, web pages) are fetched by the
+      # server and stored in the media library. Turn this off to skip such pictures.
+      fetchRemote: true
+      # The largest picture the server fetches, in bytes.
+      maxBytes: 20971520
+      # Seconds to wait for one picture.
+      timeout: 15
+
+Neos:
+  Neos:
+    Ui:
+      resources:
+        javascript:
+          'Calmfox.EasyEditor:Plugin':
+            resource: 'resource://Calmfox.EasyEditor/Public/JavaScript/Plugin.js'
+      changes:
+        types:
+          'Calmfox.EasyEditor:InsertBlocks': Calmfox\EasyEditor\Domain\Model\Changes\InsertBlocks
+          'Calmfox.EasyEditor:SplitText': Calmfox\EasyEditor\Domain\Model\Changes\SplitText
+      frontendConfiguration:
+        'Calmfox.EasyEditor':
+          blocks: '${Configuration.setting(''Calmfox.EasyEditor.blocks'')}'
+          quickMenu: '${Configuration.setting(''Calmfox.EasyEditor.quickMenu'')}'
+    userInterface:
+      translation:
+        autoInclude:
+          'Calmfox.EasyEditor':
+            - Main

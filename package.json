@@ -1,0 +1,14 @@
+{
+  "name": "calmfox-neos-easy-editor",
+  "private": true,
+  "type": "module",
+  "description": "Builds the Neos UI plugin of Calmfox.EasyEditor and runs the tests of its clipboard handling.",
+  "scripts": {
+    "build": "esbuild Resources/Private/JavaScript/src/index.js --bundle --format=iife --target=es2019 --minify --legal-comments=none --outfile=Resources/Public/JavaScript/Plugin.js",
+    "test": "node --test \"tests/js/*.test.js\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "jsdom": "^25.0.0"
+  }
+}

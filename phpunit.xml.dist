@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Unit tests for the framework-free core (which blocks of a pasted document the server
+    accepts, the table whitelist, picture types, the addresses pictures may be fetched from)
+    and for the package's wiring: settings, translations, the script the browser loads.
+    They need neither Neos nor a database:
+
+        phpunit -c phpunit.xml.dist
+
+    The browser side has its own tests: npm test
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         failOnWarning="true"
+         failOnRisky="true"
+         beStrictAboutOutputDuringTests="true">
+    <testsuites>
+        <testsuite name="calmfox-neos-easy-editor">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory suffix=".php">Classes/Core</directory>
+        </include>
+    </source>
+</phpunit>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <file original="" product-name="Calmfox.EasyEditor" source-language="en" target-language="pl" datatype="plaintext">
+        <body>
+            <trans-unit id="pasted" xml:space="preserve">
+                <source>The document was pasted and taken apart into elements.</source>
+                <target>Dokument wklejony i podzielony na elementy.</target>
+            </trans-unit>
+            <trans-unit id="uploading" xml:space="preserve">
+                <source>Storing pictures ({current} of {total})…</source>
+                <target>Zapisuję zdjęcia ({current} z {total})…</target>
+            </trans-unit>
+            <trans-unit id="picturesLost" xml:space="preserve">
+                <source>The pictures could not be read from the clipboard ({count}). Add them by hand.</source>
+                <target>Nie udało się odczytać zdjęć ze schowka ({count}). Dodaj je ręcznie.</target>
+            </trans-unit>
+            <trans-unit id="failed" xml:space="preserve">
+                <source>The document could not be pasted.</source>
+                <target>Nie udało się wkleić dokumentu.</target>
+            </trans-unit>
+            <trans-unit id="pictureName" xml:space="preserve">
+                <source>pasted-picture</source>
+                <target>wklejone-zdjecie</target>
+            </trans-unit>
+            <trans-unit id="quickMenu.title" xml:space="preserve">
+                <source>Add an element</source>
+                <target>Dodaj element</target>
+            </trans-unit>
+            <trans-unit id="quickMenu.search" xml:space="preserve">
+                <source>Search for an element…</source>
+                <target>Szukaj elementu…</target>
+            </trans-unit>
+            <trans-unit id="quickMenu.favourites" xml:space="preserve">
+                <source>Frequently used</source>
+                <target>Często używane</target>
+            </trans-unit>
+            <trans-unit id="quickMenu.recent" xml:space="preserve">
+                <source>Recently used</source>
+                <target>Ostatnio używane</target>
+            </trans-unit>
+            <trans-unit id="quickMenu.empty" xml:space="preserve">
+                <source>No element matches.</source>
+                <target>Żaden element nie pasuje.</target>
+            </trans-unit>
+            <trans-unit id="quickMenu.hint" xml:space="preserve">
+                <source>↑↓ choose · Enter add · Esc close</source>
+                <target>↑↓ wybór · Enter dodaj · Esc zamknij</target>
+            </trans-unit>
+            <trans-unit id="server.missing" xml:space="preserve">
+                <source>Some elements of the pasted document could not be created ({0}), for example a picture that could not be fetched.</source>
+                <target>Nie udało się utworzyć części elementów wklejonego dokumentu ({0}), na przykład zdjęcia, którego nie dało się pobrać.</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>
