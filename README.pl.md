@@ -32,11 +32,11 @@ To nie jest kolejny edytor. Pakiet rozszerza CKEditor, który Neos już ma, i tw
 
 | | Wersja |
 |---|---|
-| Neos | 8.3, 8.4 |
+| Neos | 8.3, 8.4, 9.1 |
 | PHP | 8.2, 8.3, 8.4, 8.5 |
 | Rozszerzenia PHP | `dom`, `json`; `curl` do pobierania zdjęć, do których dokument tylko linkuje |
 
-Sprawdzone na Neos 8.4.10 (Neos UI 8.4.4, Flow 8.4.9, PHP 8.5) w przeglądarce Chromium, na dokumentach kopiowanych z Worda dla Maca 16.
+Sprawdzone na Neos 8.4.10 (Neos UI 8.4.4, CKEditor 16) i na Neos 9.1.12 (Neos UI 9.1.6, CKEditor 47), oba na PHP 8.5, w przeglądarce Chromium, na dokumentach kopiowanych z Worda dla Maca 16.
 
 ## Instalacja
 
@@ -109,13 +109,14 @@ Ustaw rodzaj na `~`, żeby go pominąć. Jego treść zostaje wtedy przy edytorz
 3. **Zdjęcia** są brane z RTF-u w schowku (Word), z adresów `data:` albo z wklejonych plików i wysyłane wysyłaniem plików interfejsu Neos. Ich typ jest czytany z pierwszych bajtów, a nie z tego, jak nazywa je źródło. Zdjęcia tylko podlinkowane zostają dla serwera.
 4. **Jedna zmiana** idzie do serwera, `Calmfox.EasyEditor:InsertBlocks`. Wskazuje element tekstowy, tekst, który w nim zostaje, oraz bloki przed nim i po nim. Serwer sprawdza każdy blok jeszcze raz (tabela jest sprowadzana do samej struktury, adres zdjęcia musi być zwykłym http(s) w publicznym internecie), tworzy elementy i przeładowuje stronę.
 
+Neos 8 i Neos 9 przechowują treść inaczej, więc część serwerowa rozmawia z repozytorium treści przez jeden mały interfejs, `Service\Content`, z osobną implementacją dla każdej wersji: obiekty węzłów w Neos 8, polecenia w Neos 9. Pakiet sam wybiera tę, która pasuje do zainstalowanego Neos. Część przeglądarkowa to ten sam plik dla obu wersji; działa z CKEditorem z Neos 8 (16) i z Neos 9 (47).
+
 Element tekstowy, do którego wklejono, zachowuje pierwszy fragment tekstu, więc żaden element nie jest usuwany, a automatyczny zapis edytora nie wchodzi z niczym w konflikt.
 
 Szybkie menu idzie krótszą drogą. Lista elementów pochodzi z interfejsu Neos (to, co może stanąć w danym miejscu, pogrupowane i nazwane jak w jego własnym oknie), tworzenie też: menu uruchamia „utwórz element” interfejsu z wybranym już typem. Tylko gdy kursor stoi w środku tekstu, pakiet wysyła najpierw własną zmianę, `Calmfox.EasyEditor:SplitText`, która przenosi tekst spod kursora do nowego elementu tekstowego. Serwer renderuje obie połowy i odsyła je, więc przeglądarka nigdy nie pokazuje tekstu, którego serwer nie ma. Samo menu żyje w edytowanej stronie wewnątrz shadow root: style witryny do niego nie sięgają, a jego klawisze nie trafiają ani do edytora, ani do skrótów interfejsu Neos.
 
 ## Czego pakiet nie obejmuje
 
-- **Neos 9.** Pakiet korzysta z API repozytorium treści z Neos 8.
 - **Serwisy wideo inne niż YouTube.** Inne linki zostają linkami.
 - **Pusty element tekstowy nie jest zastępowany.** Element dodany z pustego elementu tekstowego staje za nim, a pusty tekst zostaje.
 - **Cięcie wewnątrz akapitu.** Szybkie menu dodaje pod akapitem, w którym stoi kursor, albo nad nim, gdy kursor stoi na samym początku, tak jak wklejanie.

@@ -6,14 +6,14 @@ namespace Calmfox\EasyEditor\Service;
 
 use Calmfox\EasyEditor\Core\HeadingLevel;
 use Calmfox\EasyEditor\Core\VideoValue;
-use Neos\ContentRepository\Domain\Model\NodeInterface;
-use Neos\ContentRepository\Domain\Service\NodeServiceInterface;
-use Neos\ContentRepository\Domain\Service\NodeTypeManager;
+use Calmfox\EasyEditor\Service\Content\GraphContent;
+use Calmfox\EasyEditor\Service\Content\LegacyContent;
+use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
 use Neos\Flow\Annotations as Flow;
+use Neos\Flow\ObjectManagement\ObjectManagerInterface;
 use Neos\Media\Domain\Model\Asset;
 use Neos\Media\Domain\Model\ImageInterface;
 use Neos\Media\Domain\Repository\AssetRepository;
-use Neos\Neos\Domain\Service\SiteService;
 
 /**
  * Turns one block of a pasted document into a content element, as the project's
@@ -31,15 +31,9 @@ class BlockNodes
 
     /**
      * @Flow\Inject
-     * @var NodeTypeManager
+     * @var ObjectManagerInterface
      */
-    protected $nodeTypeManager;
-
-    /**
-     * @Flow\Inject
-     * @var NodeServiceInterface
-     */
-    protected $nodeService;
+    protected $objectManager;
 
     /**
      * @Flow\Inject
@@ -54,23 +48,29 @@ class BlockNodes
     protected $remotePictures;
 
     /**
-     * @Flow\Inject
-     * @var SiteService
+     * The content repository of the installed Neos: the one of Neos 9 if it is there,
+     * otherwise the one of Neos 8.
      */
-    protected $siteService;
+    public function content(): Content
+    {
+        return $this->objectManager->get(
+            class_exists(ContentRepositoryRegistry::class) ? GraphContent::class : LegacyContent::class
+        );
+    }
 
     /**
      * The mapping of one kind of content, or null if the project does not use that kind.
      *
+     * @param object $node any node of the page that is edited
      * @return array<string, mixed>|null
      */
-    public function configurationFor(string $kind): ?array
+    public function configurationFor(string $kind, object $node): ?array
     {
         $configuration = $this->blocks[$kind] ?? null;
         if (!is_array($configuration) || empty($configuration['nodeType']) || empty($configuration['property'])) {
             return null;
         }
-        if (!$this->nodeTypeManager->hasNodeType((string)$configuration['nodeType'])) {
+        if (!$this->content()->hasNodeType($node, (string)$configuration['nodeType'])) {
             return null;
         }
 
@@ -78,20 +78,21 @@ class BlockNodes
     }
 
     /**
-     * Creates the element for $block as the last child of $parent.
+     * Creates the element for $block under $parent, in front of $before, or as the last
+     * child if $before is null.
      *
      * @param array<string, string> $block a block as Core\Blocks::fromPayload() returns it
-     * @return NodeInterface|null null if the project has no element for this kind of
-     *         content, $parent does not take it, or its picture could not be had
+     * @return object|null the new node, or null if the project has no element for this
+     *         kind of content, $parent does not take it, or its picture could not be had
      */
-    public function create(NodeInterface $parent, array $block): ?NodeInterface
+    public function create(object $parent, array $block, ?object $before = null): ?object
     {
-        $configuration = $this->configurationFor($block['type']);
+        $configuration = $this->configurationFor($block['type'], $parent);
         if ($configuration === null) {
             return null;
         }
-        $nodeType = $this->nodeTypeManager->getNodeType((string)$configuration['nodeType']);
-        if (!$parent->isNodeTypeAllowedAsChildNode($nodeType)) {
+        $nodeTypeName = (string)$configuration['nodeType'];
+        if (!$this->content()->allowsChild($parent, $nodeTypeName)) {
             return null;
         }
         $properties = $this->properties($block, $configuration, $parent);
@@ -99,12 +100,7 @@ class BlockNodes
             return null;
         }
 
-        $node = $parent->createNode($this->nodeService->generateUniqueNodeName($parent->getPath()), $nodeType);
-        foreach ($properties as $name => $value) {
-            $node->setProperty($name, $value);
-        }
-
-        return $node;
+        return $this->content()->create($parent, $nodeTypeName, $properties, $before);
     }
 
     /**
@@ -112,7 +108,7 @@ class BlockNodes
      * @param array<string, mixed> $configuration
      * @return array<string, mixed>|null
      */
-    private function properties(array $block, array $configuration, NodeInterface $parent): ?array
+    private function properties(array $block, array $configuration, object $parent): ?array
     {
         $property = (string)$configuration['property'];
 
@@ -153,7 +149,7 @@ class BlockNodes
     /**
      * @param array<string, string> $block
      */
-    private function image(array $block, NodeInterface $parent, string $property): ?ImageInterface
+    private function image(array $block, object $parent, string $property): ?ImageInterface
     {
         if (isset($block['asset'])) {
             $asset = $this->assetRepository->findByIdentifier($block['asset']);
@@ -164,7 +160,7 @@ class BlockNodes
         $image = $this->remotePictures->fetch($block['url']);
         if ($image instanceof Asset) {
             // The same thing Neos does with a picture uploaded in the inspector.
-            $this->siteService->assignUploadedAssetToSiteAssetCollection($image, $parent, $property);
+            $this->content()->assignToSiteAssetCollection($image, $parent, $property);
         }
 
         return $image;

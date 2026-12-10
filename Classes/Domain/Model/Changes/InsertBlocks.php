@@ -68,34 +68,22 @@ class InsertBlocks extends AbstractChange
      */
     protected $after = [];
 
-    /**
-     * @param string $propertyName
-     */
-    public function setPropertyName($propertyName): void
+    public function setPropertyName(string $propertyName): void
     {
-        $this->propertyName = (string)$propertyName;
+        $this->propertyName = $propertyName;
     }
 
-    /**
-     * @param string $text
-     */
-    public function setText($text): void
+    public function setText(string $text): void
     {
-        // Whatever the request's JSON held; an element left with no text gets an empty one.
-        $this->text = (string)$text;
+        // An element left with no text gets an empty one.
+        $this->text = $text;
     }
 
-    /**
-     * @param array $before
-     */
     public function setBefore(array $before): void
     {
         $this->before = Blocks::fromPayload($before);
     }
 
-    /**
-     * @param array $after
-     */
     public function setAfter(array $after): void
     {
         $this->after = Blocks::fromPayload($after);
@@ -107,12 +95,12 @@ class InsertBlocks extends AbstractChange
     public function canApply(): bool
     {
         $subject = $this->getSubject();
-        $text = $this->blockNodes->configurationFor('text');
+        $content = $this->blockNodes->content();
+        $text = $this->blockNodes->configurationFor('text', $subject);
 
-        return $subject !== null
-            && $subject->getParent() !== null
-            && $text !== null
-            && $subject->getNodeType()->isOfType((string)$text['nodeType'])
+        return $text !== null
+            && $content->parentOf($subject) !== null
+            && $content->isOfType($subject, (string)$text['nodeType'])
             && $this->propertyName === (string)$text['property'];
     }
 
@@ -122,34 +110,28 @@ class InsertBlocks extends AbstractChange
             return;
         }
         $subject = $this->getSubject();
-        $parent = $subject->getParent();
+        $content = $this->blockNodes->content();
+        $parent = $content->parentOf($subject);
+        // Looked up before anything is added: the pasted elements go in front of it.
+        $following = $content->nextSibling($subject);
         $missing = 0;
 
         foreach ($this->before as $block) {
-            $node = $this->blockNodes->create($parent, $block);
-            if ($node === null) {
+            if ($this->blockNodes->create($parent, $block, $subject) === null) {
                 $missing++;
-                continue;
             }
-            $node->moveBefore($subject);
         }
-
-        $previous = $subject;
         foreach ($this->after as $block) {
-            $node = $this->blockNodes->create($parent, $block);
-            if ($node === null) {
+            if ($this->blockNodes->create($parent, $block, $following) === null) {
                 $missing++;
-                continue;
             }
-            $node->moveAfter($previous);
-            $previous = $node;
         }
 
-        $subject->setProperty($this->propertyName, $this->text);
+        $subject = $content->setProperty($subject, $this->propertyName, $this->text);
         $this->persistenceManager->persistAll();
 
         $updateParent = new UpdateNodeInfo();
-        $updateParent->setNode($parent);
+        $updateParent->setNode($content->parentOf($subject) ?? $parent);
         $updateParent->recursive();
         $this->feedbackCollection->add($updateParent);
 

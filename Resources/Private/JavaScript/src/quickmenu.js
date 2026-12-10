@@ -102,7 +102,7 @@ export function createEasyQuickMenu(host) {
             // types the "/": taken back here, it opens the menu all the same.
             if (slash) {
                 this.listenTo(editor.model.document, 'change:data', (event, batch) => {
-                    if (this._menu || this._ownSlash || editor.isReadOnly || !batch || batch.type === 'transparent') {
+                    if (this._menu || this._ownSlash || editor.isReadOnly || !batch || !typedByHand(batch)) {
                         return;
                     }
                     const typed = this._lonelySlash();
@@ -198,7 +198,7 @@ export function createEasyQuickMenu(host) {
                 return null;
             }
             const text = block.getChild(0);
-            if (!text.is('text') || text.data !== '/') {
+            if (!(text.is('$text') || text.is('text')) || text.data !== '/') {
                 return null;
             }
             const changes = Array.from(document.differ.getChanges());
@@ -342,6 +342,18 @@ function cursorBox(editor) {
 }
 
 /** How the Neos UI names an element of the page and the collection it is rendered in. */
+/**
+ * Whether a change of the text comes from the person typing, and not from the editor
+ * setting its own content. The CKEditor of Neos 9 says so with two flags and warns when
+ * asked for the `type` that the one of Neos 8 has.
+ */
+function typedByHand(batch) {
+    if ('isUndoable' in batch) {
+        return batch.isUndoable !== false && batch.isLocal !== false;
+    }
+    return batch.type !== 'transparent';
+}
+
 function domAddresses(editable, contextPath) {
     let element = editable;
     while (element && !(element.getAttribute && element.getAttribute('data-__neos-node-contextpath') === contextPath)) {

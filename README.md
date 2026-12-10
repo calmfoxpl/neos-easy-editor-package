@@ -32,11 +32,11 @@ This is not another editor. The package extends the CKEditor that Neos already h
 
 | | Version |
 |---|---|
-| Neos | 8.3, 8.4 |
+| Neos | 8.3, 8.4, 9.1 |
 | PHP | 8.2, 8.3, 8.4, 8.5 |
 | PHP extensions | `dom`, `json`; `curl` to fetch pictures a document only links to |
 
-Tested on Neos 8.4.10 (Neos UI 8.4.4, Flow 8.4.9, PHP 8.5) in a Chromium browser, with documents copied from Word for Mac 16.
+Tested on Neos 8.4.10 (Neos UI 8.4.4, CKEditor 16) and on Neos 9.1.12 (Neos UI 9.1.6, CKEditor 47), both on PHP 8.5, in a Chromium browser, with documents copied from Word for Mac 16.
 
 ## Installation
 
@@ -109,13 +109,14 @@ Set a kind to `~` to leave it out. Its content then stays with the editor: a tab
 3. **Pictures** are taken from the clipboard's RTF (Word), from `data:` URLs or from pasted files, and uploaded with the Neos UI's own asset upload. Their type is read from their first bytes, not from what the source calls them. Pictures that are only linked are left to the server.
 4. **One change** goes to the server, `Calmfox.EasyEditor:InsertBlocks`. It names the text element, the text it keeps, and the blocks that go before and after it. The server checks every block again (a table is reduced to its structure, a picture address has to be plain http(s) on the public internet), creates the elements and reloads the page.
 
+Neos 8 and Neos 9 store content in different ways, so the server side talks to the content repository through one small interface, `Service\Content`, with an implementation for each: node objects in Neos 8, commands in Neos 9. The package picks the one that fits the installed Neos. The browser side is the same bundle for both; it works with the CKEditor of Neos 8 (16) and with the one of Neos 9 (47).
+
 The text element that was pasted into keeps the first stretch of text, so no element is ever removed and the editor's autosave has nothing to argue about.
 
 The quick menu takes a shorter road. The list of elements comes from the Neos UI (what may stand at that place, grouped and labelled as in its own dialog), and so does the creation: the menu starts the UI's "create element" with the node type already chosen. Only when the cursor stands in the middle of a text does the package send a change of its own first, `Calmfox.EasyEditor:SplitText`, which moves the text below the cursor into a new text element. The server renders both halves and sends them back, so the browser never shows a text the server does not have. The menu itself lives in the edited page inside a shadow root: the website's styles do not reach it, and its keys reach neither the editor nor the hotkeys of the Neos UI.
 
 ## What this does not cover
 
-- **Neos 9.** The package uses the content repository API of Neos 8.
 - **Video providers other than YouTube.** Other links stay links.
 - **An empty text element is not replaced.** Adding an element from an empty text element puts it behind that element, which stays.
 - **Cutting inside a paragraph.** The quick menu adds below the paragraph the cursor is in, or above it at its very start, as pasting does.

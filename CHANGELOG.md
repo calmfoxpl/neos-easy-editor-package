@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
+### Added
+
+- Neos 9: the package now installs on Neos 8.3, 8.4 and 9 from the same release (tested on 9.1). The server side
+  reaches the content repository through `Service\Content`, with an implementation for the node
+  objects of Neos 8 and one for the commands of Neos 9, and the editor script works with the
+  CKEditor of both (16 and 47).
+- The heading element is listed among the quick menu's frequently used elements when the project
+  maps one in `blocks.heading` and sets no `quickMenu.favourites` of its own.
+
+### Changed
+
+- `BlockNodes::configurationFor()` takes a node of the edited page as its second argument and
+  `BlockNodes::create()` the node to insert in front of as its third. Code that called them has to
+  be adjusted.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added
@@ -34,5 +51,6 @@ All notable changes to this project are documented in this file. The format foll
   `/`, favourites, recently used).
 - English and Polish translations.
 
-[Unreleased]: https://github.com/calmfoxpl/neos-easy-editor-package/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/calmfoxpl/neos-easy-editor-package/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/calmfoxpl/neos-easy-editor-package/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/calmfoxpl/neos-easy-editor-package/releases/tag/v0.1.0

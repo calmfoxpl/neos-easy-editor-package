@@ -57,36 +57,25 @@ class SplitText extends AbstractStructuralChange
      */
     protected $rest = '';
 
-    /**
-     * @param string $propertyName
-     */
-    public function setPropertyName($propertyName): void
+    public function setPropertyName(string $propertyName): void
     {
-        $this->propertyName = (string)$propertyName;
+        $this->propertyName = $propertyName;
     }
 
-    /**
-     * @param string $text
-     */
-    public function setText($text): void
+    public function setText(string $text): void
     {
-        $this->text = (string)$text;
+        $this->text = $text;
     }
 
-    /**
-     * @param string $rest
-     */
-    public function setRest($rest): void
+    public function setRest(string $rest): void
     {
-        $this->rest = (string)$rest;
+        $this->rest = $rest;
     }
 
     /**
      * The second half is rendered behind the first.
-     *
-     * @return string
      */
-    public function getMode()
+    public function getMode(): string
     {
         return 'after';
     }
@@ -97,12 +86,12 @@ class SplitText extends AbstractStructuralChange
     public function canApply(): bool
     {
         $subject = $this->getSubject();
-        $text = $this->blockNodes->configurationFor('text');
+        $content = $this->blockNodes->content();
+        $text = $this->blockNodes->configurationFor('text', $subject);
 
-        return $subject !== null
-            && $subject->getParent() !== null
-            && $text !== null
-            && $subject->getNodeType()->isOfType((string)$text['nodeType'])
+        return $text !== null
+            && $content->parentOf($subject) !== null
+            && $content->isOfType($subject, (string)$text['nodeType'])
             && $this->propertyName === (string)$text['property'];
     }
 
@@ -112,6 +101,8 @@ class SplitText extends AbstractStructuralChange
             return;
         }
         $subject = $this->getSubject();
+        $content = $this->blockNodes->content();
+        $parent = $content->parentOf($subject);
         $halves = Blocks::fromPayload([
             ['type' => 'text', 'html' => $this->text],
             ['type' => 'text', 'html' => $this->rest],
@@ -120,12 +111,11 @@ class SplitText extends AbstractStructuralChange
             return; // one half is empty: there is nothing to cut
         }
 
-        $second = $this->blockNodes->create($subject->getParent(), $halves[1]);
+        $second = $this->blockNodes->create($parent, $halves[1], $content->nextSibling($subject));
         if ($second === null) {
             return; // a text element may not stand here: the text stays whole
         }
-        $second->moveAfter($subject);
-        $subject->setProperty($this->propertyName, $halves[0]['html']);
+        $subject = $content->setProperty($subject, $this->propertyName, $halves[0]['html']);
 
         $updateSubject = new UpdateNodeInfo();
         $updateSubject->setNode($subject);
@@ -141,8 +131,8 @@ class SplitText extends AbstractStructuralChange
         $address = $this->getSiblingDomAddress();
         if ($address !== null
             && $address->getFusionPath()
-            && $subject->getNodeType()->isOfType('Neos.Neos:Content')
-            && $subject->getParent()->getNodeType()->isOfType('Neos.Neos:ContentCollection')
+            && $content->isOfType($subject, 'Neos.Neos:Content')
+            && $content->isOfType($parent, 'Neos.Neos:ContentCollection')
         ) {
             $reloadSubject = new ReloadContentOutOfBand();
             $reloadSubject->setNode($subject);

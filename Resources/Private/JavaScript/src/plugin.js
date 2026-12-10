@@ -14,6 +14,23 @@ import {matchEmbeddedPictures, decodeDataUrl, extensionFor} from './pictures.js'
 import {aroundSelection} from './editor-parts.js';
 
 export const CHANGE_TYPE = 'Calmfox.EasyEditor:InsertBlocks';
+const READ_ONLY_LOCK = 'calmfox-easy-editor';
+
+/**
+ * Locks the editor while a paste is stored. The CKEditor of Neos 8 has a property for
+ * this; the one of Neos 9 counts locks, each with a name.
+ */
+function setReadOnly(editor, readOnly) {
+    if (typeof editor.enableReadOnlyMode === 'function') {
+        if (readOnly) {
+            editor.enableReadOnlyMode(READ_ONLY_LOCK);
+        } else {
+            editor.disableReadOnlyMode(READ_ONLY_LOCK);
+        }
+        return;
+    }
+    editor.isReadOnly = readOnly;
+}
 const PICTURE_TYPES = /^image\/(png|jpeg|gif|webp)$/;
 
 /**
@@ -53,7 +70,9 @@ export function createEasyPaste(host) {
                 this._targetRanges = data.targetRanges || [];
             }, {priority: 'high'});
 
-            this.listenTo(editor.plugins.get('Clipboard'), 'inputTransformation', (event, data) => {
+            // The CKEditor of Neos 9 moved the pipeline of a paste to a plugin of its own.
+            const pipeline = editor.plugins.has('ClipboardPipeline') ? 'ClipboardPipeline' : 'Clipboard';
+            this.listenTo(editor.plugins.get(pipeline), 'inputTransformation', (event, data) => {
                 try {
                     this._onInput(event, data);
                 } catch (error) {
@@ -288,7 +307,7 @@ export function createEasyPaste(host) {
         _busy(busy) {
             const editor = this.editor;
             const element = editor.ui.getEditableElement();
-            editor.isReadOnly = busy;
+            setReadOnly(editor, busy);
             if (element) {
                 element.style.opacity = busy ? '0.5' : '';
                 element.style.cursor = busy ? 'progress' : '';

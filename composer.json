@@ -16,10 +16,10 @@
         "php": "^8.2",
         "ext-dom": "*",
         "ext-json": "*",
-        "neos/flow": "^8.3",
-        "neos/media": "^8.3",
-        "neos/neos": "^8.3",
-        "neos/neos-ui": "^8.3"
+        "neos/flow": "^8.3 || ^9.0",
+        "neos/media": "^8.3 || ^9.0",
+        "neos/neos": "^8.3 || ^9.0",
+        "neos/neos-ui": "^8.3 || ^9.0"
     },
     "suggest": {
         "ext-curl": "To fetch pictures that a pasted document only links to (Google Docs, web pages)."
